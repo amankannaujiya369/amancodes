@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHU UG CGPA Calculator</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#182230;--muted:#687386;--primary:#4f46e5;--border:#dfe4ec;--danger:#dc2626;--good:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.container{max-width:1200px;margin:auto;padding:28px 18px 50px}
+header{background:linear-gradient(135deg,#312e81,#4f46e5);color:white;border-radius:22px;padding:28px;margin-bottom:20px;box-shadow:0 12px 30px #312e8125}
+header h1{margin:0 0 8px;font-size:30px}header p{margin:0;opacity:.9}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--primary);color:#fff}.secondary{background:#fff;color:var(--text);border:1px solid var(--border)}
+.danger{background:#fee2e2;color:#991b1b}
+.semester{background:var(--card);border:1px solid var(--border);border-radius:18px;margin:18px 0;overflow:hidden;box-shadow:0 5px 18px #1822300a}
+.sem-head{padding:18px 20px;background:#fafbff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sem-head h2{margin:0;font-size:20px}.sem-actions{display:flex;gap:8px}
+.table-wrap{overflow-x:auto;padding:0 18px 10px}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:#fff}
+td:first-child,th:first-child{text-align:left}
+input,select{width:100%;padding:9px 8px;border:1px solid var(--border);border-radius:8px;background:white;font:inherit}
+input:focus,select:focus{outline:2px solid #c7d2fe;border-color:var(--primary)}
+.num{max-width:95px}.course{min-width:180px}.small{font-size:12px;color:var(--muted)}
+.grade{font-weight:800}.fail{color:var(--danger)}.pass{color:var(--good)}
+.sem-footer{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 20px;background:#fafbff}
+.stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:20px}
+.dashboard{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}.card .label{color:var(--muted);font-size:13px}.card .value{font-size:28px;font-weight:850;margin-top:5px}
+.note{background:#fff7ed;border:1px solid #fed7aa;padding:14px;border-radius:12px;color:#7c2d12;line-height:1.5}
+.rules{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:20px}
+.rules h3{margin-top:0}.rules table{min-width:0}.rules td,.rules th{text-align:center}
+@media(max-width:800px){header h1{font-size:24px}.dashboard{grid-template-columns:1fr 1fr}.sem-footer{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.dashboard{grid-template-columns:1fr}.container{padding:15px 10px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>🎓 BHU UG CGPA Calculator</h1>
+<p>Semester-wise SGPA & CGPA calculator • Mid-Term 30 + End-Term 70 = 100</p>
+</header>
+
+<div class="toolbar">
+<button class="primary" onclick="addSemester()">＋ Add Semester</button>
+<button class="secondary" onclick="loadExample()">Load Example</button>
+<button class="secondary" onclick="window.print()">Print / Save PDF</button>
+<button class="danger" onclick="resetAll()">Reset All</button>
+</div>
+
+<div id="semesters"></div>
+
+<div class="dashboard">
+<div class="card"><div class="label">Overall CGPA</div><div class="value" id="cgpa">0.00</div></div>
+<div class="card"><div class="label">Completed Credits</div><div class="value" id="credits">0</div></div>
+<div class="card"><div class="label">Total Grade Points</div><div class="value" id="gradePoints">0.00</div></div>
+<div class="card"><div class="label">Equivalent %</div><div class="value" id="percent">0.00%</div></div>
+</div>
+
+<div class="note">
+<strong>How it works:</strong> Enter each course's credits, Mid-Term marks (0–30), and End-Term marks (0–70). 
+The website calculates Total = Mid-Term + End-Term, then assigns the grade/grade point and calculates credit-weighted SGPA and CGPA.
+</div>
+
+<div class="rules">
+<h3>BHU grading reference</h3>
+<table>
+<thead><tr><th>Marks</th><th>Grade</th><th>Grade Point</th></tr></thead>
+<tbody>
+<tr><td>90–100</td><td>S</td><td>10</td></tr>
+<tr><td>80–89</td><td>A</td><td>9</td></tr>
+<tr><td>70–79</td><td>B</td><td>8</td></tr>
+<tr><td>60–69</td><td>C</td><td>7</td></tr>
+<tr><td>50–59</td><td>D</td><td>6</td></tr>
+<tr><td>40–49</td><td>E</td><td>5</td></tr>
+<tr><td>0–39</td><td>F</td><td>0</td></tr>
+</tbody>
+</table>
+<p class="small">Note: Check your current programme's official BHU ordinance/scheme if your department uses a different assessment or grading rule.</p>
+</div>
+</div>
+
+<script>
+let semCount=0;
+const grading=[
+ [90,'S',10],[80,'A',9],[70,'B',8],[60,'C',7],[50,'D',6],[40,'E',5],[0,'F',0]
+];
+function gradeFor(total){
+ for(const [min,gpGrade,gp] of grading) if(total>=min) return {grade:gpGrade,gp};
+ return {grade:'F',gp:0};
+}
+function addSemester(data=[]){
+ semCount++;
+ const id=Date.now()+semCount;
+ const section=document.createElement('section');
+ section.className='semester'; section.id='sem-'+id;
+ section.innerHTML=`
+ <div class="sem-head">
+   <h2>Semester ${semCount}</h2>
+   <div class="sem-actions">
+    <button class="secondary" onclick="addCourse('${id}')">＋ Add Subject</button>
+    <button class="danger" onclick="removeSemester('${id}')">Remove</button>
+   </div>
+ </div>
+ <div class="table-wrap">
+ <table><thead><tr>
+ <th>Course / Subject</th><th>Credits</th><th>Mid-Term<br><span class="small">(30)</span></th>
+ <th>End-Term<br><span class="small">(70)</span></th><th>Total<br><span class="small">(100)</span></th>
+ <th>Grade</th><th>Grade Point</th><th>Credit × GP</th><th></th>
+ </tr></thead><tbody id="body-${id}"></tbody></table>
+ </div>
+ <div class="sem-footer">
+  <div class="stat"><span>Total Credits</span><strong id="sc-${id}">0</strong></div>
+  <div class="stat"><span>Grade Points</span><strong id="sgp-${id}">0.00</strong></div>
+  <div class="stat"><span>SGPA</span><strong id="sgpa-${id}">0.00</strong></div>
+  <div class="stat"><span>Status</span><strong id="status-${id}">—</strong></div>
+ </div>`;
+ document.getElementById('semesters').appendChild(section);
+ if(data.length) data.forEach(x=>addCourse(id,x)); else addCourse(id);
+ recalc();
+}
+function addCourse(id,data={}){
+ const body=document.getElementById('body-'+id);
+ const tr=document.createElement('tr');
+ tr.innerHTML=`
+ <td><input class="course" placeholder="Subject name" value="${escapeHtml(data.name||'')}"></td>
+ <td><input class="num credits" type="number" min="0" step="0.5" value="${data.credits??4}"></td>
+ <td><input class="num mid" type="number" min="0" max="30" step="1" value="${data.mid??''}" placeholder="0–30"></td>
+ <td><input class="num end" type="number" min="0" max="70" step="1" value="${data.end??''}" placeholder="0–70"></td>
+ <td class="total">—</td><td class="grade">—</td><td class="gp">—</td><td class="weighted">—</td>
+ <td><button class="danger" onclick="this.closest('tr').remove();recalc()">×</button></td>`;
+ body.appendChild(tr);
+ tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>recalc()));
+ recalc();
+}
+function removeSemester(id){document.getElementById('sem-'+id)?.remove();renumber();recalc()}
+function renumber(){document.querySelectorAll('.semester').forEach((s,i)=>s.querySelector('h2').textContent='Semester '+(i+1));semCount=document.querySelectorAll('.semester').length}
+function recalc(){
+ let overallCredits=0, overallWeighted=0;
+ document.querySelectorAll('.semester').forEach(sec=>{
+  let credits=0, weighted=0, failed=false;
+  sec.querySelectorAll('tbody tr').forEach(tr=>{
+   const c=parseFloat(tr.querySelector('.credits').value)||0;
+   let m=tr.querySelector('.mid').value===''?null:parseFloat(tr.querySelector('.mid').value);
+   let e=tr.querySelector('.end').value===''?null:parseFloat(tr.querySelector('.end').value);
+   if(m!==null){m=Math.max(0,Math.min(30,m));tr.querySelector('.mid').value=m}
+   if(e!==null){e=Math.max(0,Math.min(70,e));tr.querySelector('.end').value=e}
+   const total=(m!==null?m:0)+(e!==null?e:0);
+   const hasMarks=m!==null||e!==null;
+   const g=gradeFor(total);
+   tr.querySelector('.total').textContent=hasMarks?total.toFixed(0):'—';
+   tr.querySelector('.grade').textContent=hasMarks?g.grade:'—';
+   tr.querySelector('.gp').textContent=hasMarks?g.gp:'—';
+   tr.querySelector('.weighted').textContent=hasMarks?(c*g.gp).toFixed(2):'—';
+   tr.querySelector('.grade').className='grade '+(hasMarks&&g.gp===0?'fail':'pass');
+   if(hasMarks){credits+=c;weighted+=c*g.gp;if(g.gp===0)failed=true}
+  });
+  const sgpa=credits?weighted/credits:0;
+  sec.querySelector('[id^="sc-"]').textContent=credits.toFixed(1).replace('.0','');
+  sec.querySelector('[id^="sgp-"]').textContent=weighted.toFixed(2);
+  sec.querySelector('[id^="sgpa-"]').textContent=sgpa.toFixed(2);
+  const status=sec.querySelector('[id^="status-"]');status.textContent=credits?(failed?'F / Back':'Pass'):'—';status.className=failed?'fail':'pass';
+  overallCredits+=credits;overallWeighted+=weighted;
+ });
+ const cgpa=overallCredits?overallWeighted/overallCredits:0;
+ document.getElementById('cgpa').textContent=cgpa.toFixed(2);
+ document.getElementById('credits').textContent=overallCredits.toFixed(1).replace('.0','');
+ document.getElementById('gradePoints').textContent=overallWeighted.toFixed(2);
+ document.getElementById('percent').textContent=overallCredits?Math.max(0,10*cgpa-4.5).toFixed(2)+'%':'0.00%';
+}
+function escapeHtml(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function resetAll(){if(confirm('Reset the complete calculator?')){document.getElementById('semesters').innerHTML='';semCount=0;addSemester()}}
+function loadExample(){
+ document.getElementById('semesters').innerHTML='';semCount=0;
+ addSemester([
+  {name:'Digital Logic',credits:4,mid:25,end:57},
+  {name:'Data Structures',credits:4,mid:24,end:61},
+  {name:'Mathematics',credits:4,mid:26,end:53},
+  {name:'English',credits:2,mid:23,end:55}
+ ]);
+ addSemester([
+  {name:'Programming',credits:4,mid:27,end:60},
+  {name:'Computer Organization',credits:4,mid:22,end:58},
+  {name:'Mathematics-II',credits:4,mid:25,end:56}
+ ]);
+}
+addSemester();
+</script>
+</body>
+</html>
